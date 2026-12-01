@@ -1,0 +1,40 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "InternMatch AI Backend API",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "sync:internships": "node scripts/syncGreenhouse.js",
+    "sync:more": "node scripts/syncMoreCompanies.js",
+    "test:imports": "node --test tests/importSafety.test.js",
+    "test:tracker": "node --test tests/trackerValidation.test.js",
+    "test:security": "node --test tests/securityValidation.test.js",
+    "test:api": "node --test --test-concurrency=1 tests/api.integration.test.js",
+    "test:all": "npm run test:imports && npm run test:tracker && npm run test:security && npm run test:api"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "html-to-text": "^10.0.1",
+    "jsonwebtoken": "^9.0.3",
+    "mammoth": "^1.13.0",
+    "mongoose": "^9.12.2",
+    "multer": "^2.5.0",
+    "pdf-parse": "^2.4.5"
+  },
+  "devDependencies": {
+    "mongodb-memory-server-core": "^11.4.0",
+    "nodemon": "3.1.11",
+    "supertest": "^7.3.2"
+  }
+}

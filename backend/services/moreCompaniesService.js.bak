@@ -1,0 +1,471 @@
+
+import { convert } from "html-to-text";
+
+import Internship from "../models/Internship.js";
+
+import {
+  detectWorkMode,
+  requireCompleteRows,
+  requireNonEmptyFeed,
+  uniqueByExternalId,
+  validateBoardToken
+} from "./importSafety.js";
+
+import {
+  prepareBoardSyncRetirements
+} from "./boardSyncGuard.js";
+
+const INTERNSHIP_PATTERN =
+  /\b(?:intern(?:ship)?|trainee|apprentice|co[\s-]?op|student researcher)\b/i;
+
+const parseDate = (value) => {
+  if (!value) return null;
+
+  const date = new Date(value);
+
+  return Number.isNaN(date.getTime())
+    ? null
+    : date;
+};
+
+const safeUrl = (value) => {
+  try {
+    const url = new URL(value);
+
+    return url.protocol === "https:"
+      ? url.toString()
+      : null;
+  } catch {
+    return null;
+  }
+};
+
+
+const getJson = async (url) => {
+  const maxAttempts = 2;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const response = await fetch(url, {
+        headers: {
+          Accept: "application/json"
+        },
+
+        signal: AbortSignal.timeout(45000)
+      });
+
+      if (!response.ok) {
+        const error = new Error(
+          `Provider returned HTTP ${response.status}`
+        );
+
+        if (
+          attempt < maxAttempts &&
+          [429, 500, 502, 503, 504].includes(response.status)
+        ) {
+          console.warn(
+            `[import] Temporary HTTP ${response.status}. ` +
+            `Retrying request (${attempt}/${maxAttempts})...`
+          );
+
+          await new Promise((resolve) =>
+            setTimeout(resolve, 1500)
+          );
+
+          continue;
+        }
+
+        throw error;
+      }
+
+      return await response.json();
+    } catch (error) {
+      const isTimeout =
+        error.name === "TimeoutError" ||
+        error.name === "AbortError";
+
+      const isNetworkError =
+        error instanceof TypeError;
+
+      if (
+        attempt === maxAttempts ||
+        (!isTimeout && !isNetworkError)
+      ) {
+        throw error;
+      }
+
+      console.warn(
+        `[import] Temporary network failure: ${error.message}. ` +
+        `Retrying (${attempt}/${maxAttempts})...`
+      );
+
+      await new Promise((resolve) =>
+        setTimeout(resolve, 1500)
+      );
+    }
+  }
+};
+
+
+const saveJobs = async (
+  source,
+  board,
+  jobs
+) => {
+  const normalized =
+    uniqueByExternalId(jobs);
+  
+  const idsToDeactivate =
+  await prepareBoardSyncRetirements({
+    source,
+    board,
+    incomingIds: normalized.map(
+      (job) => job.externalId
+    )
+  });
+
+
+  const now = new Date();
+
+  const operations = normalized.map(
+    (job) => ({
+      updateOne: {
+        filter: {
+          source,
+          sourceBoard: board,
+          externalId: job.externalId
+        },
+
+        update: {
+          $set: {
+            ...job,
+            source,
+            sourceBoard: board,
+            lastSyncedAt: now,
+            isActive: true
+          },
+
+          $setOnInsert: {
+            firstSeenAt: now
+          }
+        },
+
+        upsert: true
+      }
+    })
+  );
+
+  if (operations.length > 0) {
+    await Internship.bulkWrite(operations);
+  }
+
+  
+if (idsToDeactivate.length > 0) {
+  await Internship.updateMany(
+    {
+      source,
+      sourceBoard: board,
+      isActive: true,
+      externalId: {
+        $in: idsToDeactivate
+      }
+    },
+    {
+      $set: {
+        isActive: false,
+        lastSyncedAt: now
+      }
+    }
+  );
+}
+
+
+  return normalized.length;
+};
+
+export const syncLever = async (
+  company,
+  token
+) => {
+  validateBoardToken(token);
+
+  if (!company?.trim()) {
+    throw new Error(
+      "Lever company name is required."
+    );
+  }
+
+  const jobs = [];
+  const pageSize = 100;
+  let complete = false;
+
+  for (let page = 0; page < 20; page++) {
+    const params =
+      new URLSearchParams({
+        mode: "json",
+        skip: String(
+          page * pageSize
+        ),
+        limit: String(pageSize)
+      });
+
+    const url =
+      `https://api.lever.co/v0/postings/${encodeURIComponent(token)}?${params}`;
+
+    const batch = await getJson(url);
+
+    if (!Array.isArray(batch)) {
+      throw new Error(
+        "Invalid Lever response. Sync cancelled."
+      );
+    }
+
+    jobs.push(...batch);
+
+    if (batch.length < pageSize) {
+      complete = true;
+      break;
+    }
+  }
+
+  if (!complete) {
+    throw new Error(
+      "Lever feed exceeds sync limit."
+    );
+  }
+
+  requireNonEmptyFeed(jobs, "Lever");
+
+  requireCompleteRows(
+    jobs,
+    "Lever",
+    (job) =>
+      job &&
+      job.id &&
+      typeof job.text === "string" &&
+      job.text.trim()
+  );
+
+  const candidates = jobs.filter(
+    (job) =>
+      INTERNSHIP_PATTERN.test(
+        `${job.text} ${job.categories?.commitment || ""}`
+      )
+  );
+
+  const normalized = candidates.map(
+    (job) => {
+      const applicationUrl = safeUrl(
+        job.applyUrl ||
+        job.hostedUrl
+      );
+
+      if (!applicationUrl) {
+        return null;
+      }
+
+      const description = [
+        job.descriptionPlain || "",
+
+        ...(job.lists || []).map(
+          (list) =>
+            convert(
+              list.content || "",
+              {
+                wordwrap: false
+              }
+            )
+        ),
+
+        job.additionalPlain || ""
+      ]
+        .join("\n")
+        .slice(0, 50000);
+
+      const location =
+        job.categories?.location ||
+        "Not specified";
+
+      return {
+        externalId: String(job.id),
+        title: job.text.trim(),
+        company: company.trim(),
+        location,
+
+        workMode: detectWorkMode(
+          job.workplaceType ||
+          location
+        ),
+
+        description,
+        applicationUrl,
+        stipend: null,
+        stipendCurrency: null,
+        firstPublishedAt: null,
+        sourceUpdatedAt: null
+      };
+    }
+  );
+
+  if (
+    normalized.some(
+      (job) => job === null
+    )
+  ) {
+    throw new Error(
+      "Lever internship has no valid application URL. Sync cancelled."
+    );
+  }
+
+  const imported = await saveJobs(
+    "lever",
+    token,
+    normalized
+  );
+
+  return {
+    source: "lever",
+    company,
+    totalJobs: jobs.length,
+    imported
+  };
+};
+
+export const syncAshby = async (
+  company,
+  token
+) => {
+  validateBoardToken(token);
+
+  if (!company?.trim()) {
+    throw new Error(
+      "Ashby company name is required."
+    );
+  }
+
+  const response = await getJson(
+    `https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(token)}`
+  );
+
+  const jobs = requireNonEmptyFeed(
+    response.jobs,
+    "Ashby"
+  );
+
+  const listedJobs = jobs.filter(
+    (job) =>
+      job?.isListed !== false
+  );
+
+  requireCompleteRows(
+    listedJobs,
+    "Ashby",
+    (job) =>
+      job &&
+      typeof job.title === "string" &&
+      job.title.trim()
+  );
+
+  const candidates = listedJobs.filter(
+    (job) =>
+      INTERNSHIP_PATTERN.test(
+        `${job.title} ${job.employmentType || ""}`
+      )
+  );
+
+  const normalized = candidates.map(
+    (job) => {
+      const applicationUrl = safeUrl(
+        job.applyUrl ||
+        job.jobUrl
+      );
+
+      const postingUrl = safeUrl(
+        job.jobUrl
+      );
+
+      if (
+        !applicationUrl ||
+        !postingUrl
+      ) {
+        return null;
+      }
+
+      const urlParts = new URL(
+        postingUrl
+      )
+        .pathname.split("/")
+        .filter(Boolean);
+
+      const externalId =
+        job.id ||
+        urlParts[urlParts.length - 1];
+
+      if (!externalId) {
+        return null;
+      }
+
+      return {
+        externalId: String(
+          externalId
+        ),
+
+        title: job.title.trim(),
+        company: company.trim(),
+
+        location:
+          job.location ||
+          "Not specified",
+
+        workMode: detectWorkMode(
+          job.workplaceType ||
+          job.location,
+          job.isRemote === true
+        ),
+
+        description: String(
+          job.descriptionPlain ||
+          convert(
+            job.descriptionHtml || "",
+            {
+              wordwrap: false
+            }
+          )
+        ).slice(0, 50000),
+
+        applicationUrl,
+        stipend: null,
+        stipendCurrency: null,
+
+        firstPublishedAt: parseDate(
+          job.publishedAt
+        ),
+
+        sourceUpdatedAt: null
+      };
+    }
+  );
+
+  if (
+    normalized.some(
+      (job) => job === null
+    )
+  ) {
+    throw new Error(
+      "Ashby internship has no valid posting/application URL. Sync cancelled."
+    );
+  }
+
+  const imported = await saveJobs(
+    "ashby",
+    token,
+    normalized
+  );
+
+  return {
+    source: "ashby",
+    company,
+    totalJobs: jobs.length,
+    imported
+  };
+};

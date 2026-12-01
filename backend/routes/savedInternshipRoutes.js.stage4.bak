@@ -1,0 +1,342 @@
+
+import express from "express";
+import mongoose from "mongoose";
+
+import Internship from "../models/Internship.js";
+import SavedInternship from "../models/SavedInternship.js";
+import authMiddleware from "../middleware/authMiddleware.js";
+
+import {
+  escapeRegex,
+  isObjectId,
+  parsePagination,
+  parseSearch
+} from "../utils/trackerValidation.js";
+
+const router = express.Router();
+
+router.use(authMiddleware);
+
+// GET /api/saved-internships/ids
+router.get("/ids", async (req, res) => {
+  try {
+    const ids = await SavedInternship.distinct(
+      "internship",
+      {
+        user: req.user._id
+      }
+    );
+
+    return res.json({
+      success: true,
+      ids: ids.map(String)
+    });
+  } catch (error) {
+    console.error(
+      "Saved IDs error:",
+      error.message
+    );
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to load saved internships."
+    });
+  }
+});
+
+// GET /api/saved-internships
+router.get("/", async (req, res) => {
+  const paging = parsePagination(req.query);
+
+  const search = parseSearch(
+    req.query.search
+  );
+
+  const location = parseSearch(
+    req.query.location
+  );
+
+  const workMode =
+    req.query.workMode ?? "";
+
+  const days =
+    req.query.days ?? "";
+
+  const sort =
+    req.query.sort ?? "recent";
+
+  if (
+    !paging ||
+    search === null ||
+    location === null ||
+    !["", "remote", "hybrid", "onsite"].includes(workMode) ||
+    !["", "7", "14", "30"].includes(String(days)) ||
+    !["recent", "company"].includes(sort)
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid saved-internship filters."
+    });
+  }
+
+  try {
+    const match = {};
+
+    if (search) {
+      const regex = new RegExp(
+        escapeRegex(search),
+        "i"
+      );
+
+      match.$or = [
+        { "job.title": regex },
+        { "job.company": regex }
+      ];
+    }
+
+    if (location) {
+      match["job.location"] = new RegExp(
+        escapeRegex(location),
+        "i"
+      );
+    }
+
+    if (workMode) {
+      match["job.workMode"] = workMode;
+    }
+
+    if (days) {
+      match["job.firstPublishedAt"] = {
+        $gte: new Date(
+          Date.now() -
+          Number(days) * 86400000
+        )
+      };
+    }
+
+    const pipeline = [
+      {
+        $match: {
+          user: req.user._id
+        }
+      },
+
+      {
+        $lookup: {
+          from: Internship.collection.name,
+          localField: "internship",
+          foreignField: "_id",
+          as: "job"
+        }
+      },
+
+      {
+        $unwind: "$job"
+      },
+
+      ...(
+        Object.keys(match).length
+          ? [{ $match: match }]
+          : []
+      ),
+
+      {
+        $sort:
+          sort === "company"
+            ? {
+                "job.company": 1,
+                savedAt: -1
+              }
+            : {
+                savedAt: -1,
+                _id: -1
+              }
+      },
+
+      {
+        $facet: {
+          rows: [
+            {
+              $skip: paging.skip
+            },
+
+            {
+              $limit: paging.limit
+            },
+
+            {
+              $replaceRoot: {
+                newRoot: {
+                  $mergeObjects: [
+                    "$job",
+                    {
+                      savedAt: "$savedAt"
+                    }
+                  ]
+                }
+              }
+            },
+
+            {
+              $project: {
+                description: 0,
+                __v: 0
+              }
+            }
+          ],
+
+          meta: [
+            {
+              $count: "total"
+            }
+          ]
+        }
+      }
+    ];
+
+    const [result] =
+      await SavedInternship.aggregate(pipeline);
+
+    const total =
+      result?.meta?.[0]?.total ?? 0;
+
+    return res.json({
+      success: true,
+
+      internships:
+        result?.rows ?? [],
+
+      pagination: {
+        page: paging.page,
+        limit: paging.limit,
+        total,
+        totalPages:
+          Math.ceil(total / paging.limit)
+      }
+    });
+  } catch (error) {
+    console.error(
+      "Saved list error:",
+      error.message
+    );
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to load saved internships."
+    });
+  }
+});
+
+// POST /api/saved-internships
+router.post("/", async (req, res) => {
+  const internshipId =
+    req.body?.internshipId;
+
+  if (!isObjectId(internshipId)) {
+    return res.status(400).json({
+      success: false,
+      message: "A valid internshipId is required."
+    });
+  }
+
+  try {
+    const internship =
+      await Internship.findOne({
+        _id: internshipId,
+        isActive: true
+      })
+        .select("_id")
+        .lean();
+
+    if (!internship) {
+      return res.status(404).json({
+        success: false,
+        message: "Active internship not found."
+      });
+    }
+
+    await SavedInternship.updateOne(
+      {
+        user: req.user._id,
+        internship: internship._id
+      },
+
+      {
+        $setOnInsert: {
+          user: req.user._id,
+          internship: internship._id,
+          savedAt: new Date()
+        }
+      },
+
+      {
+        upsert: true
+      }
+    );
+
+    return res.status(200).json({
+      success: true,
+      saved: true,
+      internshipId
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.json({
+        success: true,
+        saved: true,
+        internshipId
+      });
+    }
+
+    console.error(
+      "Save internship error:",
+      error.message
+    );
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to save internship."
+    });
+  }
+});
+
+// DELETE /api/saved-internships/:internshipId
+router.delete("/:internshipId", async (req, res) => {
+  if (
+    !isObjectId(req.params.internshipId)
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid internship ID."
+    });
+  }
+
+  try {
+    const result =
+      await SavedInternship.deleteOne({
+        user: req.user._id,
+
+        internship:
+          new mongoose.Types.ObjectId(
+            req.params.internshipId
+          )
+      });
+
+    return res.json({
+      success: true,
+      removed: result.deletedCount > 0
+    });
+  } catch (error) {
+    console.error(
+      "Unsave error:",
+      error.message
+    );
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to remove saved internship."
+    });
+  }
+});
+
+export default router;

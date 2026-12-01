@@ -1,0 +1,34 @@
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Build output
+dist/
+**/dist/
+build/
+**/build/
+
+# Logs and coverage
+*.log
+coverage/
+**/coverage/
+
+# User-uploaded documents
+uploads/
+**/uploads/
+*.pem
+*.key
+
+# Editor / OS
+.vscode/
+.DS_Store
+Thumbs.db

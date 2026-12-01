@@ -1,0 +1,95 @@
+
+const SKILL_PATTERNS = {
+  Python: /\bpython\b/i,
+  Java: /\bjava\b/i,
+  JavaScript: /\bjavascript\b/i,
+  TypeScript: /\btypescript\b/i,
+  React: /\breact(?:\.js)?\b/i,
+  "Node.js": /\bnode(?:\.js)?\b/i,
+  Express: /\bexpress(?:\.js)?\b/i,
+  MongoDB: /\bmongodb\b/i,
+  SQL: /\b(?:sql|mysql|postgresql|sqlite)\b/i,
+  "Machine Learning":
+    /\b(?:machine learning|supervised learning)\b/i,
+  "Deep Learning":
+    /\b(?:deep learning|neural networks?)\b/i,
+  NLP: /\b(?:nlp|natural language processing)\b/i,
+  "Generative AI":
+    /\b(?:generative ai|genai|large language models?|llms?)\b/i,
+  "Computer Vision": /\bcomputer vision\b/i,
+  "Data Science": /\bdata science\b/i,
+  "Data Analysis": /\bdata analy(?:sis|tics)\b/i,
+  Pandas: /\bpandas\b/i,
+  NumPy: /\bnumpy\b/i,
+  ScikitLearn: /\bscikit[\s-]?learn\b/i,
+  TensorFlow: /\btensorflow\b/i,
+  PyTorch: /\bpytorch\b/i,
+  "Power BI": /\bpower\s?bi\b/i,
+  Tableau: /\btableau\b/i,
+  Excel: /\bexcel\b/i,
+  Docker: /\bdocker\b/i,
+  Kubernetes: /\bkubernetes\b/i,
+  AWS: /\baws\b|amazon web services/i,
+  Azure: /\bazure\b/i,
+  Git: /\b(?:git|github)\b/i,
+  FastAPI: /\bfastapi\b/i,
+  Flask: /\bflask\b/i,
+  Django: /\bdjango\b/i,
+  LangChain: /\blangchain\b/i,
+  RAG: /\brag\b|retrieval.augmented generation/i,
+  Statistics: /\bstatistics?\b/i
+};
+
+export const extractSkills = (text = "") => {
+  return Object.entries(SKILL_PATTERNS)
+    .filter(([, pattern]) => pattern.test(text))
+    .map(([skill]) => skill);
+};
+
+export const calculateResumeMatch = (
+  resumeSkills,
+  internship
+) => {
+  const jobText = [
+    internship.title || "",
+    internship.description || ""
+  ].join(" ");
+
+  const jobSkills = extractSkills(jobText);
+
+  const resumeSet = new Set(resumeSkills);
+
+  const matchedSkills = jobSkills.filter(
+    (skill) => resumeSet.has(skill)
+  );
+
+  const missingSkills = jobSkills.filter(
+    (skill) => !resumeSet.has(skill)
+  );
+
+  if (jobSkills.length === 0) {
+    return {
+      relevanceScore: null,
+      matchedSkills: [],
+      missingSkills: [],
+      jobSkillsDetected: 0
+    };
+  }
+
+  const coverage = matchedSkills.length / jobSkills.length;
+  const matchStrength = Math.min(
+    matchedSkills.length / 4,
+    1
+  );
+
+  const relevanceScore = Math.round(
+    (coverage * 0.7 + matchStrength * 0.3) * 100
+  );
+
+  return {
+    relevanceScore,
+    matchedSkills,
+    missingSkills,
+    jobSkillsDetected: jobSkills.length
+  };
+};

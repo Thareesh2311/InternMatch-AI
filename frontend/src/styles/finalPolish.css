@@ -1,0 +1,1109 @@
+
+/* ==================================================
+   INTERNMATCH AI — PROFESSIONAL LIGHT THEME
+   Batch 0.8
+   Scoped to authenticated dashboard layout.
+   Preserve existing page layouts and functionality.
+   ================================================== */
+
+/* 01. DESIGN SYSTEM */
+
+.dashboard-layout {
+  --bg-main: #f5f7fb;
+  --bg-card: #ffffff;
+  --bg-sidebar: #0c2030;
+
+  --primary: #087987;
+  --primary-hover: #066574;
+  --accent: #087987;
+  --success: #087e63;
+
+  --text-primary: #142538;
+  --text-secondary: #627386;
+
+  --border: #dce5ee;
+  --border-color: #dce5ee;
+
+  --im-soft: #edf7f7;
+  --im-shadow:
+    0 6px 22px rgba(17, 39, 57, 0.045);
+
+  min-height: 100vh;
+  background: var(--bg-main);
+  color: var(--text-primary);
+}
+
+.dashboard-layout .dashboard-main {
+  min-height: 100vh;
+  background: var(--bg-main);
+}
+
+.dashboard-layout .dashboard-content {
+  padding: clamp(18px, 2.6vw, 36px);
+}
+
+.dashboard-layout :is(h1, h2, h3, h4) {
+  color: var(--text-primary);
+}
+
+.dashboard-layout :is(
+  button,
+  input,
+  select,
+  textarea
+) {
+  font: inherit;
+}
+
+.dashboard-layout :is(
+  button,
+  a,
+  input,
+  select,
+  textarea
+):focus-visible {
+  outline: 3px solid #087987;
+  outline-offset: 3px;
+}
+
+.dashboard-layout button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* 02. DARK NAVY SIDEBAR */
+
+.dashboard-layout .sidebar {
+  --text-secondary: #b1c2d0;
+  --border: rgba(222, 239, 247, 0.12);
+  --primary: #54c5c4;
+
+  background: #0c2030;
+  border-right: 1px solid #1e3547;
+  color: #f3f8fb;
+}
+
+.dashboard-layout .sidebar-brand {
+  border-bottom-color: #284050;
+}
+
+.dashboard-layout .brand-icon {
+  background: #087987;
+  box-shadow: none;
+}
+
+.dashboard-layout .brand-text h2,
+.dashboard-layout .sidebar-upgrade h4 {
+  color: #ffffff;
+}
+
+.dashboard-layout .brand-text span,
+.dashboard-layout .nav-heading,
+.dashboard-layout .sidebar-version {
+  color: #95adbe;
+}
+
+.dashboard-layout .nav-link {
+  color: #bbcad6;
+  border-left: 3px solid transparent;
+  border-radius: 10px;
+}
+
+.dashboard-layout .nav-link:hover {
+  background: #173849;
+  color: #ffffff;
+}
+
+.dashboard-layout .nav-link.active {
+  background: #096b79;
+  border-left-color: #68d0cd;
+  color: #ffffff;
+}
+
+.dashboard-layout .sidebar-upgrade {
+  background: #123b4b;
+  border: 1px solid #236679;
+  color: #baf4f0;
+  border-radius: 15px;
+}
+
+.dashboard-layout .sidebar-upgrade p {
+  color: #c0d8e3;
+}
+
+.dashboard-layout .sidebar-upgrade a {
+  color: #a8eeeb;
+}
+
+.dashboard-layout .logout-button {
+  color: #c5d4df;
+}
+
+.dashboard-layout .logout-button:hover {
+  color: #ffffff;
+  background: #173849;
+}
+
+/* 03. WHITE TOPBAR */
+
+.dashboard-layout .topbar {
+  background: #ffffff;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+.dashboard-layout .search-box {
+  background: #f8fafc;
+  border: 1px solid #dce5ee;
+  color: #526579;
+  border-radius: 11px;
+}
+
+.dashboard-layout .search-box:focus-within {
+  border-color: #087987;
+  box-shadow: 0 0 0 3px #08798720;
+}
+
+.dashboard-layout .search-box input {
+  color: #142538;
+}
+
+.dashboard-layout .search-box input::placeholder,
+.dashboard-layout .search-box kbd {
+  color: #6b7c8e;
+}
+
+.dashboard-layout :is(
+  .notification-button,
+  .menu-button
+) {
+  color: #526579;
+}
+
+.dashboard-layout .topbar-profile .profile-avatar {
+  width: 38px;
+  height: 38px;
+  background: #087987;
+  color: #ffffff;
+}
+
+.dashboard-layout .profile-info strong {
+  color: #172c3e;
+}
+
+.dashboard-layout .profile-info span {
+  color: #667b8d;
+}
+
+/* 04. GLOBAL DASHBOARD BUTTONS */
+
+.dashboard-layout .primary-button,
+.dashboard-layout .apply-button,
+.dashboard-layout .browse-button {
+  background: #087987;
+  color: #ffffff;
+  border-color: #087987;
+  box-shadow: none;
+  border-radius: 10px;
+  transform: none;
+}
+
+.dashboard-layout :is(
+  .primary-button,
+  .apply-button,
+  .browse-button
+):hover:not(:disabled) {
+  background: #066574;
+  box-shadow: 0 5px 15px #08798720;
+  transform: none;
+}
+
+.dashboard-layout .secondary-button,
+.dashboard-layout .replace-file-button {
+  background: #ffffff;
+  border: 1px solid #cbd9e3;
+  color: #126b78;
+  border-radius: 10px;
+}
+
+.dashboard-layout :is(
+  .eyebrow,
+  .text-link,
+  .analysis-eyebrow
+) {
+  color: #087987;
+}
+
+/* 05. DASHBOARD PAGE */
+
+.dashboard-layout .home-dashboard {
+  --home-panel: #ffffff;
+  --home-border: #dce5ee;
+  --home-text: #142538;
+  --home-muted: #627386;
+  --home-accent: #087987;
+
+  color: #142538;
+}
+
+.dashboard-layout .home-header h1,
+.dashboard-layout .welcome-section h1 {
+  color: #102336;
+  font-weight: 760;
+  letter-spacing: -0.035em;
+}
+
+.dashboard-layout .home-header p,
+.dashboard-layout .home-panel-heading p {
+  color: #627386;
+}
+
+/* Dashboard action buttons */
+
+.dashboard-layout .home-button {
+  border-radius: 10px;
+}
+
+.dashboard-layout .home-button-primary {
+  background: #087987;
+  border-color: #087987;
+  color: #ffffff;
+}
+
+.dashboard-layout .home-button-primary:hover {
+  background: #066574;
+}
+
+.dashboard-layout .home-button-secondary {
+  color: #174458;
+  background: #ffffff;
+  border-color: #d2dfe8;
+}
+
+.dashboard-layout .home-button-secondary:hover {
+  background: #f1f6fa;
+}
+
+/* White dashboard cards */
+
+.dashboard-layout :is(
+  .home-metric,
+  .home-panel,
+  .stat-card,
+  .panel
+) {
+  background: #ffffff;
+  border: 1px solid #dce5ee;
+  box-shadow: var(--im-shadow);
+  border-radius: 15px;
+  color: #142538;
+}
+
+.dashboard-layout .home-metric-value,
+.dashboard-layout .stat-card h2,
+.dashboard-layout .section-heading h2,
+.dashboard-layout .skill-row strong {
+  color: #142538;
+}
+
+.dashboard-layout .home-metric-top,
+.dashboard-layout .home-metric p {
+  color: #627386;
+}
+
+/* Recommended internship cards */
+
+.dashboard-layout .home-job {
+  background: #f8fbfd;
+  border: 1px solid #dce5ee;
+  border-radius: 12px;
+  color: #142538;
+}
+
+.dashboard-layout .home-company-mark {
+  background: #e0f3f3;
+  border-color: #b9dfde;
+  color: #087987;
+}
+
+.dashboard-layout .home-job-score strong {
+  color: #087e63;
+}
+
+.dashboard-layout .home-job-stipend {
+  color: #344e63;
+}
+
+.dashboard-layout :is(
+  .home-job-skills span,
+  .home-skill-list span
+) {
+  background: #eef5f9;
+  border: 1px solid #dce5ee;
+  color: #315c70;
+}
+
+.dashboard-layout .home-job-footer,
+.dashboard-layout .home-resume-meta div {
+  border-color: #e1e9f0;
+}
+
+.dashboard-layout :is(
+  .home-inline-link,
+  .home-job-footer a
+) {
+  color: #087987;
+}
+
+/* Empty, loading and error states */
+
+.dashboard-layout .home-message {
+  border-color: #cbd9e3;
+  color: #627386;
+  background: #f8fbfd;
+}
+
+.dashboard-layout .home-message strong {
+  color: #142538;
+}
+
+.dashboard-layout .home-message button {
+  background: #e8f5f5;
+  border-color: #b5dcda;
+  color: #086e77;
+}
+
+.dashboard-layout .home-privacy {
+  background: #f2f8f9;
+}
+
+.dashboard-layout .home-resume-warning {
+  color: #94630c;
+}
+
+.dashboard-layout .home-small-error,
+.dashboard-layout .home-message-error > svg {
+  color: #b4233c;
+}
+
+/* Older dashboard component compatibility */
+
+.dashboard-layout .dashboard-banner {
+  background: #e8f5f6;
+  border-color: #c5e4e6;
+}
+
+.dashboard-layout :is(
+  .banner-content h2,
+  .banner-content > span
+) {
+  color: #0b6575;
+}
+
+.dashboard-layout .banner-content p {
+  color: #526b7a;
+}
+
+.dashboard-layout .decoration-circle {
+  color: #087987;
+  border-color: #b5dbdf;
+  background: #d5eeee;
+  box-shadow: none;
+}
+
+.dashboard-layout .skill-row > div:first-child {
+  color: #526579;
+}
+
+.dashboard-layout :is(
+  .progress-track,
+  .skill-track
+) {
+  background: #e3ebf1;
+}
+
+.dashboard-layout :is(
+  .progress-track div,
+  .skill-track div
+) {
+  background: #087987;
+}
+
+.dashboard-layout .improvement-panel h2 {
+  color: #142538;
+}
+
+/* 06. SHARED PAGE TYPOGRAPHY */
+
+.dashboard-layout :is(
+  .internships-page,
+  .saved-internships-page,
+  .applications-page,
+  .profile-page,
+  .settings-page,
+  .resume-upload-page
+) {
+  color: #142538;
+}
+
+.dashboard-layout :is(
+  .internships-header h1,
+  .saved-page-header h1,
+  .applications-page h1,
+  .profile-header h1,
+  .settings-header h1,
+  .resume-page-header h1
+) {
+  color: #142538;
+  letter-spacing: -0.035em;
+}
+
+.dashboard-layout :is(
+  .internships-header p,
+  .saved-page-header p,
+  .profile-header p,
+  .settings-header p,
+  .settings-section-heading p
+) {
+  color: #627386;
+}
+
+.dashboard-layout :is(
+  .profile-eyebrow,
+  .settings-eyebrow,
+  .profile-section-heading > svg,
+  .settings-section-heading > svg,
+  .filter-heading svg
+) {
+  color: #087987;
+}
+
+/* 07. SHARED CARDS AND ICONS */
+
+.dashboard-layout :is(
+  .internships-header-icon,
+  .saved-header-icon,
+  .applications-header-icon,
+  .settings-header-icon,
+  .upload-heading-icon,
+  .stat-icon.purple,
+  .stat-icon.blue,
+  .stat-icon.green
+) {
+  background: #e5f5f5;
+  border-color: #cce8e8;
+  color: #087987;
+}
+
+.dashboard-layout :is(
+  .internship-stat-card,
+  .internship-filter-panel,
+  .internship-search-box,
+  .internship-card,
+  .saved-summary-card,
+  .saved-search-box,
+  .saved-empty-state,
+  .settings-section,
+  .profile-section,
+  .profile-completion-card,
+  .profile-project-card,
+  .application-card,
+  .resume-main-card,
+  .resume-step,
+  .guideline-card,
+  .guideline-tips
+) {
+  background: #ffffff;
+  border: 1px solid #dce5ee;
+  color: #142538;
+  border-radius: 14px;
+  box-shadow: var(--im-shadow);
+}
+
+/* 08. INTERNSHIP SEARCH AND FILTERS */
+
+.dashboard-layout :is(
+  .internship-search-box,
+  .saved-search-box,
+  .applications-search,
+  .applications-filter
+):focus-within {
+  border-color: #087987;
+  box-shadow: 0 0 0 3px #08798716;
+}
+
+.dashboard-layout :is(
+  .internship-search-box input,
+  .saved-search-box input,
+  .filter-group select,
+  .internship-results-actions select,
+  .applications-search input,
+  .applications-filter select
+) {
+  background: #ffffff;
+  color: #142538;
+  border-color: #dce5ee;
+}
+
+.dashboard-layout :is(
+  .internship-search-box input,
+  .saved-search-box input,
+  .applications-search input
+)::placeholder {
+  color: #748497;
+}
+
+.dashboard-layout :is(
+  .internship-stat-card span,
+  .internship-meta span,
+  .internship-posted,
+  .internship-card-footer > span,
+  .saved-summary-card span
+) {
+  color: #627386;
+}
+
+.dashboard-layout :is(
+  .internship-stat-card strong,
+  .internship-role,
+  .company-identity h3,
+  .saved-summary-card strong
+) {
+  color: #142538;
+}
+
+/* 09. INTERNSHIP CARDS */
+
+.dashboard-layout .internship-card:hover {
+  border-color: #8ecacd;
+  transform: translateY(-2px);
+}
+
+.dashboard-layout .company-logo {
+  background: #def2f3;
+  border-color: #c7e6e8;
+  color: #087987;
+}
+
+.dashboard-layout .saved-toggle.active,
+.dashboard-layout :is(
+  .save-internship-button.saved,
+  .save-internship-button:hover
+) {
+  background: #e7f4f4;
+  border-color: #add8d9;
+  color: #087987;
+}
+
+.dashboard-layout .internship-meta svg {
+  color: #087987;
+}
+
+.dashboard-layout :is(
+  .internship-skills span,
+  .internship-tags span
+) {
+  background: #f1f6fa;
+  border-color: #dce5ee;
+  color: #385b70;
+}
+
+.dashboard-layout :is(
+  .internship-card-footer button,
+  .clear-filter-button,
+  .live-clear-button
+) {
+  background: #f5fafa;
+  border-color: #c9dfe2;
+  color: #087987;
+}
+
+/* Relevance score badges */
+
+.dashboard-layout .match-badge.excellent {
+  background: #dff5eb;
+  color: #08734f;
+}
+
+.dashboard-layout .match-badge.good {
+  background: #e5f5f7;
+  color: #066574;
+}
+
+.dashboard-layout .match-badge.average {
+  background: #fff2d8;
+  color: #8b5a08;
+}
+
+/* Empty states */
+
+.dashboard-layout :is(
+  .internship-empty-state,
+  .saved-empty-state
+) {
+  border-style: dashed;
+  box-shadow: none;
+  background: #f9fbfd;
+}
+
+.dashboard-layout :is(
+  .internship-empty-state > div,
+  .saved-empty-state > div
+) {
+  background: #e5f5f5;
+  color: #087987;
+}
+
+.dashboard-layout :is(
+  .internship-empty-state button,
+  .saved-empty-state button
+) {
+  background: #087987;
+  color: #ffffff;
+}
+
+/* 10. RESUME MATCHING AND LIVE FILTERS */
+
+.dashboard-layout :is(
+  .live-filter-panel,
+  .resume-skills-overview,
+  .resume-match-summary
+) {
+  background: #ffffff;
+  border-color: #dce5ee;
+  color: #142538;
+  box-shadow: var(--im-shadow);
+}
+
+.dashboard-layout :is(
+  .resume-skills-overview-heading,
+  .resume-match-summary-header
+) {
+  color: #087987;
+}
+
+.dashboard-layout .resume-match-progress {
+  background: #dcefeb;
+}
+
+.dashboard-layout .resume-match-progress > div {
+  background: #087987;
+}
+
+.dashboard-layout :is(
+  .live-detail-panel,
+  .internship-details-modal
+) {
+  background: #ffffff;
+  color: #142538;
+  border-color: #dce5ee;
+}
+
+.dashboard-layout :is(
+  .live-detail-heading h2,
+  .internship-modal-header h2,
+  .details-role
+) {
+  color: #142538;
+}
+
+.dashboard-layout :is(
+  .live-filter-panel input,
+  .live-filter-panel select
+) {
+  color: #142538;
+  background: #ffffff;
+  border-color: #dce5ee;
+}
+
+.dashboard-layout :is(
+  .live-filter-panel input,
+  .live-filter-panel select
+):focus {
+  border-color: #087987;
+}
+
+.dashboard-layout .live-ranking-notice {
+  background: #fff5df;
+  color: #855c13;
+}
+
+/* 11. PROFILE AND SETTINGS */
+
+.dashboard-layout .profile-page .profile-avatar {
+  color: #ffffff;
+  background: #087987;
+}
+
+.dashboard-layout :is(
+  .profile-form label,
+  .profile-project-form label,
+  .profile-textarea-label,
+  .settings-form-grid label:not(.settings-option),
+  .settings-option strong,
+  .application-details-modal .application-detail-section label
+) {
+  color: #21384c;
+}
+
+.dashboard-layout :is(
+  .profile-form input,
+  .profile-form select,
+  .profile-form textarea,
+  .profile-project-form input,
+  .profile-project-form textarea,
+  .skill-entry input,
+  .settings-form-grid input:not([type="checkbox"]),
+  .settings-form-grid select,
+  .application-details-modal .application-detail-section textarea,
+  .application-details-modal .application-detail-section select
+) {
+  background: #ffffff;
+  color: #142538;
+  border: 1px solid #d4e0e9;
+  border-radius: 10px;
+}
+
+.dashboard-layout :is(
+  .profile-form input,
+  .profile-form select,
+  .profile-form textarea,
+  .profile-project-form input,
+  .profile-project-form textarea,
+  .skill-entry input,
+  .settings-form-grid input:not([type="checkbox"]),
+  .settings-form-grid select
+):focus {
+  border-color: #087987;
+  box-shadow: 0 0 0 3px #0879871b;
+}
+
+.dashboard-layout :is(
+  .profile-project-card,
+  .profile-resume-upload
+) {
+  background: #f8fbfd;
+  border-color: #dce5ee;
+}
+
+.dashboard-layout :is(
+  .profile-project-card p,
+  .profile-muted,
+  .settings-option span
+) {
+  color: #627386;
+}
+
+.dashboard-layout :is(
+  .profile-skill-chip,
+  .profile-project-tags span
+) {
+  background: #e7f4f4;
+  color: #087987;
+  border-color: #bddfdf;
+}
+
+.dashboard-layout :is(
+  .profile-add-project,
+  .profile-save-area button,
+  .skill-entry button,
+  .settings-save-button
+) {
+  color: #ffffff;
+  background: #087987;
+  border-color: #087987;
+  border-radius: 10px;
+}
+
+.dashboard-layout .settings-reset-button {
+  color: #345367;
+  border-color: #cbd9e3;
+  background: #ffffff;
+}
+
+.dashboard-layout .settings-option {
+  border-bottom-color: #e1e9ef;
+}
+
+.dashboard-layout .settings-option input[type="checkbox"] {
+  accent-color: #087987;
+}
+
+.dashboard-layout :is(
+  .completion-heading strong,
+  .completion-heading span
+) {
+  color: #087987;
+}
+
+.dashboard-layout .completion-track {
+  background: #e2ecf2;
+}
+
+.dashboard-layout .completion-progress {
+  background: #087987;
+}
+
+/* 12. SAVED JOBS AND APPLICATION TRACKER */
+
+.dashboard-layout :is(
+  .tracker-alert,
+  .tracker-note,
+  .tracker-inactive
+) {
+  background: #f5fafc;
+  border-color: #d1dfe8;
+  color: #344f62;
+}
+
+.dashboard-layout .tracker-alert {
+  background: #fff1f2;
+  color: #a3273c;
+  border-color: #f3c3cc;
+}
+
+.dashboard-layout .tracker-inactive {
+  background: #fff6e7;
+  color: #855b17;
+  border-color: #ecd8ab;
+}
+
+.dashboard-layout :is(
+  .tracker-description,
+  .application-details-modal .application-detail-section label
+) {
+  color: #344f62;
+}
+
+.dashboard-layout :is(
+  .tracker-action-link,
+  .tracker-dialog-actions button,
+  .tracker-pagination button
+) {
+  background: #eaf5f5;
+  color: #087987;
+  border: 1px solid #c3e1e1;
+}
+
+/* 13. RESUME UPLOAD */
+
+.dashboard-layout :is(
+  .resume-step strong,
+  .upload-card-heading h2,
+  .upload-dropzone h3,
+  .file-info h3,
+  .guideline-card h3,
+  .guideline-tips h3,
+  .docx-preview-message strong,
+  .resume-next-step strong
+) {
+  color: #142538;
+}
+
+.dashboard-layout :is(
+  .resume-step > span,
+  .upload-heading-icon,
+  .upload-cloud-icon,
+  .file-icon,
+  .guideline-icon,
+  .guideline-step > span
+) {
+  color: #087987;
+}
+
+.dashboard-layout :is(
+  .upload-cloud-icon,
+  .file-icon,
+  .guideline-icon,
+  .guideline-step > span
+) {
+  background: #e6f4f4;
+}
+
+.dashboard-layout .upload-dropzone {
+  background: #f7fbfc;
+  border-color: #9dccd0;
+}
+
+.dashboard-layout .upload-dropzone.drag-active {
+  background: #e9f7f7;
+  border-color: #087987;
+  box-shadow: inset 0 0 0 1px #087987;
+}
+
+.dashboard-layout :is(
+  .upload-requirements span,
+  .uploaded-file-card
+) {
+  background: #f7fafc;
+  border-color: #dce5ee;
+  color: #53687a;
+}
+
+.dashboard-layout .resume-preview-header {
+  color: #526779;
+  background: #eaf1f5;
+}
+
+.dashboard-layout :is(
+  .upload-progress-section > div:first-child,
+  .guideline-tips li,
+  .guideline-step strong
+) {
+  color: #4e6577;
+}
+
+.dashboard-layout .docx-preview-message {
+  background: #eff8f8;
+  color: #087987;
+}
+
+.dashboard-layout .resume-next-step {
+  background: #edf9f4;
+  border-color: #c1e9d9;
+}
+
+.dashboard-layout .upload-security-note strong {
+  color: #285a4b;
+}
+
+.dashboard-layout .upload-security-note p {
+  color: #526c60;
+}
+
+.dashboard-layout .file-ready,
+.dashboard-layout .upload-success {
+  color: #08734f;
+}
+
+.dashboard-layout .upload-success {
+  background: #e7f7ef;
+  border-color: #bfe8d2;
+}
+
+/* 14. RESPONSIVE DESIGN */
+
+@media (max-width: 1000px) {
+  .dashboard-layout .dashboard-content {
+    padding: 20px;
+  }
+
+  .dashboard-layout .home-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-layout .dashboard-content {
+    padding: 16px;
+  }
+
+  .dashboard-layout .topbar {
+    padding-inline: 16px;
+  }
+
+  .dashboard-layout .search-box {
+    width: min(100%, 350px);
+  }
+
+  .dashboard-layout .home-metrics {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-layout .home-side {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-layout .home-header-actions,
+  .dashboard-layout .home-header-actions a {
+    width: 100%;
+  }
+
+  .dashboard-layout .internship-stat-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-layout .live-detail-panel {
+    width: min(100%, 96vw);
+    max-height: 90dvh;
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-layout .home-metrics,
+  .dashboard-layout .internship-stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-layout .live-detail-actions > * {
+    width: 100%;
+  }
+}
+
+/* 15. ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-layout :is(
+    .internship-card,
+    .home-button,
+    .primary-button
+  ) {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* Functional resume progress indicator */
+
+.dashboard-layout .resume-step {
+  background: #ffffff;
+  border: 1px solid #dce5ee;
+  box-shadow:
+    0 5px 18px rgba(15, 39, 58, 0.05);
+  border-radius: 14px;
+}
+
+.dashboard-layout .resume-step > span {
+  color: #087987;
+  font-weight: 750;
+}
+
+.dashboard-layout .resume-step strong {
+  color: #142538;
+}
+
+.dashboard-layout .resume-step
+.im-resume-step-bars {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dashboard-layout .resume-step
+.im-resume-step-bars > span {
+  width: 30px;
+  height: 5px;
+  border-radius: 99px;
+  background: #dce5ee;
+}
+
+.dashboard-layout .resume-step
+.im-resume-step-bars
+.im-step-complete {
+  background: #087987;
+}
+
+.dashboard-layout .resume-step
+.im-resume-step-bars
+.im-step-pending {
+  background: #dce5ee;
+}
+
+.dashboard-layout .resume-step
+.im-resume-step-bars
+.im-step-error {
+  background: #d74c58;
+}

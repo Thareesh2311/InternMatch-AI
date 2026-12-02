@@ -30,7 +30,8 @@
     "mammoth": "^1.13.0",
     "mongoose": "^9.12.2",
     "multer": "^2.5.0",
-    "pdf-parse": "^2.4.5"
+    "pdf-parse": "^2.4.5",
+    "resend": "^6.41.0"
   },
   "devDependencies": {
     "mongodb-memory-server-core": "^11.4.0",

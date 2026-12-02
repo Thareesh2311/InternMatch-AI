@@ -11,6 +11,7 @@ import recommendationRoutes from "./routes/recommendationRoutes.js";
 import savedInternshipRoutes from "./routes/savedInternshipRoutes.js";
 import applicationRoutes from "./routes/applicationRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
+import passwordResetRoutes from "./routes/passwordResetRoutes.js";
 
 import {
   apiLimiter,
@@ -135,6 +136,7 @@ app.use(
   "/api/notifications",
   notificationRoutes
 );
+app.use("/api/auth", passwordResetRoutes);
 app.use((_req, res) => {
   return res.status(404).json({
     success: false,

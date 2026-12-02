@@ -11,7 +11,6 @@ export default async function authMiddleware(
   res,
   next
 ) {
-
   const authorization =
     req.get("authorization") || "";
 
@@ -46,15 +45,10 @@ export default async function authMiddleware(
     });
   }
 
-  if (
-    !decoded ||
-    typeof decoded !== "object" ||
-    !isUserId(decoded.id)
-  ) {
+  if (!decoded || !isUserId(decoded.id)) {
     return res.status(401).json({
       success: false,
-      message:
-        "Invalid authentication token."
+      message: "Invalid authentication token."
     });
   }
 
@@ -69,28 +63,6 @@ export default async function authMiddleware(
         message:
           "Authentication required. Please sign in."
       });
-    }
-
-    if (user.passwordChangedAt) {
-      const passwordChangedAt =
-        new Date(
-          user.passwordChangedAt
-        ).getTime();
-
-      if (
-        !Number.isFinite(passwordChangedAt) ||
-        !Number.isInteger(decoded.iat) ||
-        decoded.iat <=
-          Math.floor(
-            passwordChangedAt / 1000
-          )
-      ) {
-        return res.status(401).json({
-          success: false,
-          message:
-            "Your password has changed. Please sign in again."
-        });
-      }
     }
 
     req.user = user;

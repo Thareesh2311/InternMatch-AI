@@ -24,12 +24,7 @@ const userSchema = new mongoose.Schema(
       required: [true, "Password is required"],
       minlength: 8,
       select: false
-    },
-
-    passwordChangedAt: {
-    type: Date,
-    default: null
-  }
+    }
   },
   {
     timestamps: true
